@@ -105,7 +105,9 @@ export function FloodMapPanel({
     });
 
     L.control.zoom({ position: 'topright' }).addTo(map);
-    L.control.scale({ position: 'bottomright', metric: true, imperial: false }).addTo(map);
+    L.control
+      .scale({ position: 'bottomright', metric: true, imperial: false })
+      .addTo(map);
 
     const streetLayer = L.tileLayer(ESRI_STREET_URL, {
       attribution: 'Tiles © Esri and data contributors',
@@ -155,12 +157,13 @@ export function FloodMapPanel({
           throw new Error('Failed to load one or more GIS GeoJSON layers.');
         }
 
-        const [maskData, canalsData, buf100Data, buf300Data] = await Promise.all([
-          maskRes.json(),
-          canalsRes.json(),
-          buf100Res.json(),
-          buf300Res.json(),
-        ]);
+        const [maskData, canalsData, buf100Data, buf300Data] =
+          await Promise.all([
+            maskRes.json(),
+            canalsRes.json(),
+            buf100Res.json(),
+            buf300Res.json(),
+          ]);
 
         if (cancelled || !mapRef.current) return;
 
@@ -321,10 +324,10 @@ export function FloodMapPanel({
           .setLatLng([lat, lon])
           .setContent(
             `<div style="font-family:DM Sans,sans-serif;font-size:12px;line-height:1.5;">
-              <div style="font-weight:700;color:#0f172a;margin-bottom:2px;">Exposed Building Centroid</div>
+              <div style="font-weight:700;margin-bottom:2px;">Exposed Building Centroid</div>
               <div>Risk Tier: <strong>${tierLabel}</strong></div>
               <div>FSI Score: <strong style="font-family:JetBrains Mono,monospace;">${score.toFixed(2)} / 5.00</strong></div>
-              <div style="color:#64748b;font-family:JetBrains Mono,monospace;font-size:11px;margin-top:2px;">${lat.toFixed(5)}°N, ${lon.toFixed(5)}°E</div>
+              <div style="opacity:0.75;font-family:JetBrains Mono,monospace;font-size:11px;margin-top:2px;">${lat.toFixed(5)}°N, ${lon.toFixed(5)}°E</div>
             </div>`
           )
           .openOn(map);
@@ -363,17 +366,20 @@ export function FloodMapPanel({
       className="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-4 items-stretch"
     >
       {/* Left Parameter & Layer Control Console */}
-      <aside className="bg-white border border-slate-200 rounded-lg p-5 flex flex-col gap-5">
+      <aside className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-5 flex flex-col gap-5 transition-colors duration-150">
         <div>
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
-              <Layers className="w-4 h-4 text-blue-700" aria-hidden="true" />
+            <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+              <Layers
+                className="w-4 h-4 text-blue-700 dark:text-sky-400"
+                aria-hidden="true"
+              />
               <span>Map Layers & Basemap</span>
             </h2>
             <button
               type="button"
               onClick={() => handleFlyTo(LANDMARK_PRESETS[0])}
-              className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 hover:text-slate-900 cursor-pointer"
+              className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 cursor-pointer"
               title="Reset map extent to full study area"
             >
               <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
@@ -384,7 +390,7 @@ export function FloodMapPanel({
           <div
             role="group"
             aria-label="Basemap selection"
-            className="mt-3 grid grid-cols-3 gap-1 p-1 bg-slate-100 rounded-lg"
+            className="mt-3 grid grid-cols-3 gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg"
           >
             {(
               [
@@ -399,8 +405,8 @@ export function FloodMapPanel({
                 onClick={() => setBasemap(opt.id)}
                 className={`px-2 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                   basemap === opt.id
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 shadow-xs'
+                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 {opt.label}
@@ -409,21 +415,21 @@ export function FloodMapPanel({
           </div>
         </div>
 
-        <hr className="border-slate-100" />
+        <hr className="border-slate-100 dark:border-slate-800" />
 
         {/* Operational GIS Layer Toggles */}
         <div className="space-y-3">
-          <p className="text-xs font-semibold text-slate-700">
+          <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">
             Spatial Overlays
           </p>
 
           <div>
             <label className="flex items-start justify-between gap-3 cursor-pointer">
-              <span className="text-xs text-slate-700 leading-snug">
-                <span className="font-medium text-slate-900 block">
+              <span className="text-xs text-slate-700 dark:text-slate-300 leading-snug">
+                <span className="font-medium text-slate-900 dark:text-slate-100 block">
                   Flood Susceptibility (FSI)
                 </span>
-                <span className="text-slate-500">
+                <span className="text-slate-500 dark:text-slate-400">
                   30 m weighted index raster
                 </span>
               </span>
@@ -431,14 +437,14 @@ export function FloodMapPanel({
                 type="checkbox"
                 checked={showFsi}
                 onChange={(e) => setShowFsi(e.target.checked)}
-                className="mt-0.5 h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-600 cursor-pointer"
+                className="mt-0.5 h-4 w-4 rounded border-slate-300 dark:border-slate-700 text-blue-700 dark:accent-sky-400 focus:ring-blue-600 cursor-pointer"
               />
             </label>
             {showFsi && (
               <div className="mt-2 flex items-center gap-2 pl-0.5">
                 <label
                   htmlFor="fsi-opacity"
-                  className="text-[11px] text-slate-500 whitespace-nowrap"
+                  className="text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap"
                 >
                   Opacity
                 </label>
@@ -449,9 +455,9 @@ export function FloodMapPanel({
                   max={100}
                   value={Math.round(fsiOpacity * 100)}
                   onChange={(e) => setFsiOpacity(Number(e.target.value) / 100)}
-                  className="w-full h-1.5 bg-slate-200 rounded-lg accent-blue-700 cursor-pointer"
+                  className="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg accent-blue-700 dark:accent-sky-400 cursor-pointer"
                 />
-                <span className="text-[11px] font-mono tabular-nums text-slate-600 w-8 text-right">
+                <span className="text-[11px] font-mono tabular-nums text-slate-600 dark:text-slate-300 w-8 text-right">
                   {Math.round(fsiOpacity * 100)}%
                 </span>
               </div>
@@ -459,11 +465,11 @@ export function FloodMapPanel({
           </div>
 
           <label className="flex items-start justify-between gap-3 cursor-pointer">
-            <span className="text-xs text-slate-700 leading-snug">
-              <span className="font-medium text-slate-900 block">
+            <span className="text-xs text-slate-700 dark:text-slate-300 leading-snug">
+              <span className="font-medium text-slate-900 dark:text-slate-100 block">
                 Rangsit Canal Network
               </span>
-              <span className="text-slate-500">
+              <span className="text-slate-500 dark:text-slate-400">
                 58 waterways (Khlong Rangsit & Prem)
               </span>
             </span>
@@ -471,16 +477,16 @@ export function FloodMapPanel({
               type="checkbox"
               checked={showCanals}
               onChange={(e) => setShowCanals(e.target.checked)}
-              className="mt-0.5 h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-600 cursor-pointer"
+              className="mt-0.5 h-4 w-4 rounded border-slate-300 dark:border-slate-700 text-blue-700 dark:accent-sky-400 focus:ring-blue-600 cursor-pointer"
             />
           </label>
 
           <label className="flex items-start justify-between gap-3 cursor-pointer">
-            <span className="text-xs text-slate-700 leading-snug">
-              <span className="font-medium text-slate-900 block">
+            <span className="text-xs text-slate-700 dark:text-slate-300 leading-snug">
+              <span className="font-medium text-slate-900 dark:text-slate-100 block">
                 Canal Buffers (100 m & 300 m)
               </span>
-              <span className="text-slate-500">
+              <span className="text-slate-500 dark:text-slate-400">
                 Immediate & secondary flood corridors
               </span>
             </span>
@@ -488,17 +494,17 @@ export function FloodMapPanel({
               type="checkbox"
               checked={showBuffers}
               onChange={(e) => setShowBuffers(e.target.checked)}
-              className="mt-0.5 h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-600 cursor-pointer"
+              className="mt-0.5 h-4 w-4 rounded border-slate-300 dark:border-slate-700 text-blue-700 dark:accent-sky-400 focus:ring-blue-600 cursor-pointer"
             />
           </label>
 
           <div>
             <label className="flex items-start justify-between gap-3 cursor-pointer">
-              <span className="text-xs text-slate-700 leading-snug">
-                <span className="font-medium text-slate-900 block">
+              <span className="text-xs text-slate-700 dark:text-slate-300 leading-snug">
+                <span className="font-medium text-slate-900 dark:text-slate-100 block">
                   At-Risk Buildings (38,523)
                 </span>
-                <span className="text-slate-500">
+                <span className="text-slate-500 dark:text-slate-400">
                   {buildingsLoading
                     ? 'Loading building coordinates…'
                     : buildingsError
@@ -511,13 +517,13 @@ export function FloodMapPanel({
                 checked={showBuildings}
                 disabled={buildingsLoading || Boolean(buildingsError)}
                 onChange={(e) => setShowBuildings(e.target.checked)}
-                className="mt-0.5 h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-600 cursor-pointer disabled:opacity-40"
+                className="mt-0.5 h-4 w-4 rounded border-slate-300 dark:border-slate-700 text-blue-700 dark:accent-sky-400 focus:ring-blue-600 cursor-pointer disabled:opacity-40"
               />
             </label>
 
             {showBuildings && (
               <div className="mt-2 space-y-1.5">
-                <div className="grid grid-cols-3 gap-1 p-1 bg-slate-100 rounded-md">
+                <div className="grid grid-cols-3 gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-md">
                   {(
                     [
                       { id: 'all', label: 'All' },
@@ -531,15 +537,15 @@ export function FloodMapPanel({
                       onClick={() => setBuildingFilter(f.id)}
                       className={`px-1.5 py-1 text-[11px] font-medium rounded transition-colors whitespace-nowrap cursor-pointer ${
                         buildingFilter === f.id
-                          ? 'bg-white text-slate-900 shadow-xs'
-                          : 'text-slate-600 hover:text-slate-900'
+                          ? 'bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 shadow-xs'
+                          : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                       }`}
                     >
                       {f.label}
                     </button>
                   ))}
                 </div>
-                <p className="text-[11px] font-mono tabular-nums text-slate-500">
+                <p className="text-[11px] font-mono tabular-nums text-slate-500 dark:text-slate-400">
                   Showing {visibleBuildingCount.toLocaleString()} structures
                 </p>
               </div>
@@ -547,11 +553,11 @@ export function FloodMapPanel({
           </div>
 
           <label className="flex items-start justify-between gap-3 cursor-pointer">
-            <span className="text-xs text-slate-700 leading-snug">
-              <span className="font-medium text-slate-900 block">
+            <span className="text-xs text-slate-700 dark:text-slate-300 leading-snug">
+              <span className="font-medium text-slate-900 dark:text-slate-100 block">
                 Study Boundary Mask
               </span>
-              <span className="text-slate-500">
+              <span className="text-slate-500 dark:text-slate-400">
                 Dim area outside EPSG:32647 extent
               </span>
             </span>
@@ -559,17 +565,20 @@ export function FloodMapPanel({
               type="checkbox"
               checked={showMask}
               onChange={(e) => setShowMask(e.target.checked)}
-              className="mt-0.5 h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-600 cursor-pointer"
+              className="mt-0.5 h-4 w-4 rounded border-slate-300 dark:border-slate-700 text-blue-700 dark:accent-sky-400 focus:ring-blue-600 cursor-pointer"
             />
           </label>
         </div>
 
-        <hr className="border-slate-100" />
+        <hr className="border-slate-100 dark:border-slate-800" />
 
         {/* Study Area Quick Fly-To Presets */}
         <div className="space-y-2">
-          <p className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
-            <MapPin className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />
+          <p className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+            <MapPin
+              className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400"
+              aria-hidden="true"
+            />
             <span>Study Landmarks</span>
           </p>
           <div className="space-y-1">
@@ -582,12 +591,18 @@ export function FloodMapPanel({
                   onClick={() => handleFlyTo(preset)}
                   className={`w-full text-left px-2.5 py-2 rounded-md text-xs transition-colors cursor-pointer ${
                     isSelected
-                      ? 'bg-blue-50 text-blue-900 font-medium'
-                      : 'text-slate-700 hover:bg-slate-100'
+                      ? 'bg-blue-50 dark:bg-sky-950/70 text-blue-900 dark:text-sky-200 font-medium'
+                      : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                   }`}
                 >
                   <div className="truncate">{preset.label}</div>
-                  <div className="text-[11px] text-slate-500 truncate">
+                  <div
+                    className={`text-[11px] truncate ${
+                      isSelected
+                        ? 'text-blue-700/80 dark:text-sky-300/80'
+                        : 'text-slate-500 dark:text-slate-400'
+                    }`}
+                  >
                     {preset.subtitle}
                   </div>
                 </button>
@@ -599,29 +614,29 @@ export function FloodMapPanel({
         {/* Selected Building Telemetry Readout */}
         {selectedBuilding && (
           <>
-            <hr className="border-slate-100" />
-            <div className="bg-slate-50 border border-slate-200 rounded-md p-3 text-xs space-y-1">
+            <hr className="border-slate-100 dark:border-slate-800" />
+            <div className="bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-md p-3 text-xs space-y-1">
               <div className="flex items-center justify-between">
-                <span className="font-semibold text-slate-900">
+                <span className="font-semibold text-slate-900 dark:text-slate-100">
                   Selected Structure
                 </span>
                 <span
                   className={`font-semibold ${
                     selectedBuilding.tier === 'Very High'
-                      ? 'text-red-700'
-                      : 'text-orange-700'
+                      ? 'text-red-700 dark:text-red-400'
+                      : 'text-orange-700 dark:text-orange-400'
                   }`}
                 >
                   {selectedBuilding.tier} Risk
                 </span>
               </div>
-              <div className="flex items-center justify-between text-slate-600">
+              <div className="flex items-center justify-between text-slate-600 dark:text-slate-300">
                 <span>FSI Score</span>
-                <span className="font-mono tabular-nums font-semibold text-slate-900">
+                <span className="font-mono tabular-nums font-semibold text-slate-900 dark:text-slate-100">
                   {selectedBuilding.score.toFixed(2)} / 5.00
                 </span>
               </div>
-              <div className="flex items-center justify-between text-slate-500 font-mono tabular-nums text-[11px]">
+              <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 font-mono tabular-nums text-[11px]">
                 <span>WGS 84</span>
                 <span>
                   {selectedBuilding.lat.toFixed(5)}°N,{' '}
@@ -634,7 +649,7 @@ export function FloodMapPanel({
       </aside>
 
       {/* Main Interactive Map Stage */}
-      <div className="relative bg-white border border-slate-200 rounded-lg overflow-hidden min-h-[540px] lg:min-h-[660px] flex flex-col">
+      <div className="relative bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden min-h-[540px] lg:min-h-[660px] flex flex-col">
         <div
           ref={mapContainerRef}
           className="w-full flex-1 min-h-[540px] lg:min-h-[660px] cursor-crosshair"
@@ -642,20 +657,22 @@ export function FloodMapPanel({
 
         {/* Loading / Error State Overlay */}
         {(!layersLoaded || layerLoadError) && (
-          <div className="absolute inset-0 z-[500] bg-slate-50/90 flex items-center justify-center p-6 pointer-events-none">
+          <div className="absolute inset-0 z-[500] bg-slate-50/90 dark:bg-slate-950/90 flex items-center justify-center p-6 pointer-events-none">
             {layerLoadError ? (
-              <div className="bg-white border border-red-200 rounded-lg p-4 max-w-sm text-center pointer-events-auto">
+              <div className="bg-white dark:bg-slate-900 border border-red-200 dark:border-red-900 rounded-lg p-4 max-w-sm text-center pointer-events-auto">
                 <AlertTriangle
-                  className="w-5 h-5 text-red-600 mx-auto mb-2"
+                  className="w-5 h-5 text-red-600 dark:text-red-400 mx-auto mb-2"
                   aria-hidden="true"
                 />
-                <p className="text-sm font-semibold text-slate-900">
+                <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                   Map Layer Error
                 </p>
-                <p className="mt-1 text-xs text-slate-600">{layerLoadError}</p>
+                <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
+                  {layerLoadError}
+                </p>
               </div>
             ) : (
-              <div className="bg-white border border-slate-200 rounded-lg px-4 py-3 text-xs font-medium text-slate-700">
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg px-4 py-3 text-xs font-medium text-slate-700 dark:text-slate-200">
                 Loading Rangsit spatial layers (EPSG:4326)…
               </div>
             )}
@@ -663,42 +680,47 @@ export function FloodMapPanel({
         )}
 
         {/* Top-Left Live Coordinate HUD */}
-        <div className="absolute top-3 left-3 z-[400] bg-white/95 border border-slate-200 rounded-md px-3 py-1.5 flex items-center gap-2 text-xs text-slate-700 pointer-events-none">
-          <Crosshair className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />
+        <div className="absolute top-3 left-3 z-[400] bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-slate-700 rounded-md px-3 py-1.5 flex items-center gap-2 text-xs text-slate-700 dark:text-slate-200 pointer-events-none">
+          <Crosshair
+            className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400"
+            aria-hidden="true"
+          />
           <span className="font-mono tabular-nums">
             {cursorCoords
               ? `${cursorCoords[0].toFixed(5)}°N, ${cursorCoords[1].toFixed(5)}°E`
               : `${STUDY_CENTER[0].toFixed(5)}°N, ${STUDY_CENTER[1].toFixed(5)}°E`}
           </span>
-          <span className="text-slate-300" aria-hidden="true">
+          <span className="text-slate-300 dark:text-slate-600" aria-hidden="true">
             |
           </span>
-          <span className="text-[11px] text-slate-500">UTM 47N</span>
+          <span className="text-[11px] text-slate-500 dark:text-slate-400">
+            UTM 47N
+          </span>
         </div>
 
         {/* Bottom-Left Categorical Flood Legend */}
-        <div className="absolute bottom-4 left-3 z-[400] bg-white/95 border border-slate-200 rounded-md p-3 text-xs max-w-[230px]">
-          <p className="font-semibold text-slate-900 mb-2">
+        <div className="absolute bottom-4 left-3 z-[400] bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-slate-700 rounded-md p-3 text-xs max-w-[230px]">
+          <p className="font-semibold text-slate-900 dark:text-slate-100 mb-2">
             Flood Risk Legend
           </p>
-          <ul className="space-y-1.5 text-[11px] text-slate-700">
+          <ul className="space-y-1.5 text-[11px] text-slate-700 dark:text-slate-300">
             <li className="flex items-center gap-2">
               <span
-                className="w-3 h-3 rounded-xs shrink-0 border border-black/10"
+                className="w-3 h-3 rounded-xs shrink-0 border border-black/10 dark:border-white/15"
                 style={{ backgroundColor: '#bd0026' }}
               />
               <span>Very High Risk (FSI ≥ 3.90)</span>
             </li>
             <li className="flex items-center gap-2">
               <span
-                className="w-3 h-3 rounded-xs shrink-0 border border-black/10"
+                className="w-3 h-3 rounded-xs shrink-0 border border-black/10 dark:border-white/15"
                 style={{ backgroundColor: '#fd8d3c' }}
               />
               <span>High Risk (3.20 – 3.89)</span>
             </li>
             <li className="flex items-center gap-2">
               <span
-                className="w-3 h-3 rounded-xs shrink-0 border border-black/10"
+                className="w-3 h-3 rounded-xs shrink-0 border border-black/10 dark:border-white/15"
                 style={{ backgroundColor: '#fecc5c' }}
               />
               <span>Moderate Risk (2.50 – 3.19)</span>

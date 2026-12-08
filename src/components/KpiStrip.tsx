@@ -43,18 +43,20 @@ export function KpiStrip() {
       {KPI_ITEMS.map((item) => (
         <div
           key={item.label}
-          className="bg-white border border-slate-200 rounded-lg px-5 py-4"
+          className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg px-5 py-4 transition-colors duration-150"
         >
-          <p className="text-xs font-medium text-slate-500">{item.label}</p>
+          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            {item.label}
+          </p>
           <div className="mt-1.5 flex items-baseline">
-            <span className="text-2xl font-bold tracking-tight text-slate-900 font-mono tabular-nums">
+            <span className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 font-mono tabular-nums">
               {item.value}
             </span>
-            <span className="ml-1.5 text-xs font-mono text-slate-500">
+            <span className="ml-1.5 text-xs font-mono text-slate-500 dark:text-slate-400">
               {item.unit}
             </span>
           </div>
-          <p className="mt-1.5 text-xs text-slate-500 leading-relaxed">
+          <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
             {item.detail}
           </p>
         </div>

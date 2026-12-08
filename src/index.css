@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
@@ -9,8 +10,6 @@
 @layer base {
   body {
     font-family: var(--font-sans);
-    background-color: #f8fafc;
-    color: #0f172a;
   }
 
   h1, h2, h3, h4 {
@@ -22,10 +21,14 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Ensure Leaflet map layers sit cleanly below application modals/menus */
+/* Leaflet map container and controls styling for light and dark themes */
 .leaflet-container {
   font-family: var(--font-sans);
   background: #f1f5f9;
+}
+
+.dark .leaflet-container {
+  background: #0f172a;
 }
 
 .leaflet-popup-content-wrapper {
@@ -34,7 +37,34 @@
   box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
 }
 
+.dark .leaflet-popup-content-wrapper,
+.dark .leaflet-popup-tip {
+  background: #0f172a;
+  color: #f1f5f9;
+  border-color: #334155;
+}
+
 .leaflet-control-attribution {
-  font-size: 10px !important;
-  background: rgba(255, 255, 255, 0.85) !important;
+  font-size: 10px;
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.dark .leaflet-control-attribution {
+  background: rgba(15, 23, 42, 0.85);
+  color: #94a3b8;
+}
+
+.dark .leaflet-control-attribution a {
+  color: #38bdf8;
+}
+
+.dark .leaflet-bar a {
+  background-color: #0f172a;
+  color: #e2e8f0;
+  border-bottom-color: #334155;
+}
+
+.dark .leaflet-bar a:hover {
+  background-color: #1e293b;
+  color: #ffffff;
 }
