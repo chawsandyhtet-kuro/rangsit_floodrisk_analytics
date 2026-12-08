@@ -1,0 +1,6 @@
+{
+  "name": "Rangsit Flood Analytics",
+  "description": "Interactive GIS flood susceptibility and building exposure dashboard for Rangsit University and the Lak Hok Canal Network (CSC475 Spatial Analytics).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
